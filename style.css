@@ -111,6 +111,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .narrow > .text-button { margin-bottom: 8px; }
 .panel { padding: clamp(20px, 4vw, 36px); }
 .panel h1 { margin: 12px 0 10px; font-size: clamp(1.85rem, 4.5vw, 3rem); }
+.level-theory { margin-top: 14px; }
 .level-list, .parent-list { margin-top: 22px; }
 .level { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
 .level:last-child { padding-bottom: 0; }

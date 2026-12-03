@@ -149,6 +149,7 @@ function topicScreen() {
       <div class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>${badge(stats)}</div>
       <h1>${escapeHtml(topic.title)}</h1>
       <p class="muted">${roundSize} заданий на уровень. Следующий откроется после четырёх верных ответов.</p>
+      ${theoryButton(topic, 'button secondary level-theory')}
       <div class="level-list">${levels.map((name, index) => {
         const level = index + 1;
         const locked = level > stats.unlocked;
