@@ -1,4 +1,7 @@
-import { generateTask, topics } from './math.js';
+import { generateTask, topics as diagnosticTopics } from './math.js';
+import { practiceTasks, topics } from './bank.js';
+
+export const diagnosisSize = diagnosticTopics.length * 2;
 
 const storageKey = 'mark-math-v1';
 export const roundSize = 5;
@@ -19,7 +22,8 @@ export function freshProgress() {
 export function loadProgress(storage) {
   try {
     const saved = JSON.parse(storage.getItem(storageKey));
-    if (saved?.version === 1 && topics.every(topic => Array.isArray(saved.topics?.[topic.id]?.recent))) {
+    if (saved?.version === 1 && diagnosticTopics.every(topic => Array.isArray(saved.topics?.[topic.id]?.recent))) {
+      for (const { id } of topics) saved.topics[id] ??= topicProgress();
       return saved;
     }
   } catch {
@@ -49,22 +53,10 @@ export function reviewTopics(progress) {
   return topics.filter(topic => progress.topics[topic.id].toReview > 0);
 }
 
-function practiceTasks(topic, level, count) {
-  const tasks = [];
-  while (tasks.length < count) {
-    let task = generateTask(topic, level);
-    for (let retry = 0; retry < 5 && tasks.some(previous => previous.prompt === task.prompt); retry++) {
-      task = generateTask(topic, level);
-    }
-    tasks.push(task);
-  }
-  return tasks;
-}
-
 export function startSession(progress, mode, topic, level = 1) {
   let tasks;
   if (mode === 'diagnosis') {
-    tasks = topics.flatMap(({ id }) => [0, 1].map(variant => generateTask(id, 1, Math.random, variant)));
+    tasks = diagnosticTopics.flatMap(({ id }) => [0, 1].map(variant => generateTask(id, 1, Math.random, variant)));
   } else if (mode === 'review') {
     tasks = reviewTopics(progress).flatMap(({ id }) => practiceTasks(id, 1, progress.topics[id].toReview));
   } else {
@@ -99,6 +91,7 @@ export function advanceSession(progress) {
   if (!session || session.answers.length !== session.index + 1) return;
   session.index++;
   session.hint = false;
+  delete session.solutionShown;
   if (session.index < session.tasks.length) return;
 
   if (session.mode === 'diagnosis') progress.diagnosed = true;

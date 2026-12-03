@@ -185,3 +185,24 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   .answer-row { flex-direction: column; }
   .brand strong { display: block; }
 }
+
+.book-map { display: grid; gap: 20px; }
+.book-part h3 { margin: 0 0 8px; color: var(--muted); font-size: 1rem; }
+.book-chapter { background: white; border: 1px solid var(--line); border-radius: 15px; }
+.book-chapter > summary, .book-section > summary {
+  display: list-item; padding: 12px 16px; cursor: pointer; color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.book-chapter > summary { font-size: 1.12rem; font-weight: 800; }
+.book-section { border-top: 1px solid var(--line); }
+.book-section > summary { font-weight: 700; }
+.book-section > summary::marker, .book-chapter > summary::marker { color: var(--accent); }
+.book-section .topic-grid { padding: 2px 14px 14px; }
+.section-count { margin-inline-start: 9px; color: var(--muted); font-size: .82rem; }
+.task-source { font-size: .78rem; font-weight: 600; margin-inline-start: auto; }
+.exercise .text-button + .text-button { margin-inline-start: 18px; }
+
+@media (max-width: 510px) {
+  .book-chapter > summary, .book-section > summary { padding-inline: 12px; }
+  .book-section .topic-grid { grid-template-columns: 1fr; padding-inline: 10px; }
+}

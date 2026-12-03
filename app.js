@@ -1,6 +1,7 @@
-import { checkAnswer, topics } from './math.js';
+import { answerType, checkAnswer, fractionForm } from './math.js';
+import { topics, volumes } from './bank.js';
 import {
-  advanceSession, loadProgress, maxLevel, recordAnswer, reviewTopics,
+  advanceSession, diagnosisSize, loadProgress, maxLevel, recordAnswer, reviewTopics,
   roundSize, saveProgress, startSession, topicStatus
 } from './progress.js';
 
@@ -18,13 +19,57 @@ const modes = { diagnosis: 'Диагностика', practice: 'Трениров
 const activityNames = { diagnosis: 'диагностику', practice: 'тренировку', review: 'повторение' };
 const levels = ['Разминка', 'Практика', 'Вызов'];
 const formats = {
-  whole: 'Введи целое число.',
+  integer: 'Введи целое число.',
   decimal: 'Введи число с запятой или точкой.',
-  fraction: 'Запиши дробь через косую черту, например 2/5.'
+  fraction: 'Запиши дробь (2/5) или смешанное число (1 2/5).'
 };
 
 let page = progress.session && progress.session.index < progress.session.tasks.length ? 'exercise' : 'home';
 let selectedTopic = null;
+const groupState = new Map();
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character]);
+}
+
+function answerHelp(task, type) {
+  if (type !== 'fraction') return formats[type];
+  const form = fractionForm(task);
+  if (form === 'reduced') return 'Запиши несократимую дробь через косую черту, например 2/5.';
+  if (form === 'simple') return 'Запиши ответ одной дробью, например 7/5.';
+  return formats.fraction;
+}
+
+function topicCard(topic, diagnosed) {
+  return `<button class="card topic-card" data-action="topic" data-topic="${topic.id}" ${diagnosed ? '' : 'disabled'}>
+    <span class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
+    ${diagnosed ? badge(progress.topics[topic.id]) : ''}</span>
+    <strong>${escapeHtml(topic.title)}</strong>
+    ${topic.detail ? '<span class="topic-detail">' + escapeHtml(topic.detail) + '</span>' : ''}
+  </button>`;
+}
+
+function topicMap(diagnosed) {
+  const expandFirstSection = window.matchMedia('(min-width: 761px)').matches;
+  return volumes.map(volume => `<section class="book-part">
+    <h3>Часть ${volume.part}</h3>
+    ${volume.chapters.map(chapter => {
+      const chapterKey = 'chapter-' + chapter.number;
+      const open = groupState.get(chapterKey) ?? true;
+      return `<details class="book-chapter" data-group="${chapterKey}" ${open ? 'open' : ''}>
+        <summary>Глава ${chapter.number}. ${escapeHtml(chapter.title)}</summary>
+        ${chapter.sections.map(section => {
+          const sectionKey = 'section-' + section.number;
+          const open = groupState.get(sectionKey) ?? (expandFirstSection && section.number === 1);
+          return `<details class="book-section" data-group="${sectionKey}" ${open ? 'open' : ''}>
+            <summary><span>§ ${section.number}. ${escapeHtml(section.title)}</span><span class="section-count">${section.topics.length}</span></summary>
+            <div class="topic-grid">${section.topics.map(topic => topicCard(topic, diagnosed)).join('')}</div>
+          </details>`;
+        }).join('')}
+      </details>`;
+    }).join('')}
+  </section>`).join('');
+}
 
 function persist() {
   warning.hidden = saveProgress(storage, progress);
@@ -55,11 +100,11 @@ function home() {
         <p class="eyebrow">ТРЕНАЖЁР · 5 КЛАСС</p>
         <h1>${diagnosed ? 'Выбери тему' : 'Твоя карта<br>математики'}</h1>
         <p>${diagnosed ? 'Решай задания, проходи уровни и возвращайся к темам, в которых были ошибки.'
-          : 'Реши по два задания на каждую тему и узнай, что уже получается, а что стоит повторить.'}</p>
+          : 'Реши по два задания на каждую из восьми тем диагностики и открой всю карту учебника.'}</p>
         ${inFlight ? '<button class="button hero-button" data-action="resume">Продолжить ' + activityNames[session.mode] + '</button>'
           : diagnosed ? '<a class="button hero-button" href="#topics">К карте тем</a>'
           : '<button class="button hero-button" data-action="diagnosis">Начать диагностику</button>'}
-        ${!diagnosed ? '<span class="hero-meta">16 заданий · Можно сделать перерыв</span>' : ''}
+        ${!diagnosed ? `<span class="hero-meta">${diagnosisSize} заданий · Можно сделать перерыв</span>` : ''}
       </div>
       <div class="hero-art" aria-hidden="true">
         <span class="orbit first"></span><span class="orbit second"></span>
@@ -83,13 +128,7 @@ function home() {
       ${diagnosed ? `<button class="button secondary" data-action="review" ${reviewCount ? '' : 'disabled'}>
         ${reviewCount ? 'Повторить темы (' + reviewCount + ')' : 'Все ошибки разобраны'}</button>` : ''}
     </div>
-    <div class="topic-grid">
-      ${topics.map(topic => `<button class="card topic-card" data-action="topic" data-topic="${topic.id}" ${diagnosed ? '' : 'disabled'}>
-        <span class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
-        ${diagnosed ? badge(progress.topics[topic.id]) : ''}</span>
-        <strong>${topic.title}</strong><span class="topic-detail">${topic.detail}</span>
-      </button>`).join('')}
-    </div>
+    <div class="book-map">${topicMap(diagnosed)}</div>
   </section>`;
 }
 
@@ -100,7 +139,7 @@ function topicScreen() {
     <button class="text-button" data-action="home">К карте тем</button>
     <div class="card panel">
       <div class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>${badge(stats)}</div>
-      <h1>${topic.title}</h1>
+      <h1>${escapeHtml(topic.title)}</h1>
       <p class="muted">${roundSize} заданий на уровень. Следующий откроется после четырёх верных ответов.</p>
       <div class="level-list">${levels.map((name, index) => {
         const level = index + 1;
@@ -124,32 +163,35 @@ function exercise() {
   const answered = session.answers.length > session.index;
   const correct = session.answers[session.index];
   const isDiagnosis = session.mode === 'diagnosis';
+  const type = answerType(task);
+  const shownSolution = session.solutionShown;
   return `<section class="narrow">
     <button class="text-button" data-action="home">${isDiagnosis ? 'Сделать перерыв' : 'К карте тем'}</button>
     <div class="card panel exercise">
       <div class="exercise-top"><span>${modes[session.mode]}${session.mode === 'practice' ? ' · Уровень ' + session.level : ''}</span>
         <span>Задание ${session.index + 1} из ${session.tasks.length}</span></div>
       <progress value="${session.answers.length}" max="${session.tasks.length}" aria-label="Выполнено заданий"></progress>
-      <div class="exercise-topic"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span><span>${topic.title}</span></div>
-      <h1 class="prompt ${task.prompt.length > 50 ? 'word-prompt' : ''}">${task.prompt}</h1>
+      <div class="exercise-topic"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span><span>${escapeHtml(topic.title)}</span>${task.id ? '<span class="task-source">Банк задач</span>' : ''}</div>
+      <h1 class="prompt ${task.prompt.length > 50 ? 'word-prompt' : ''}">${escapeHtml(task.prompt)}</h1>
       ${answered ? `<div class="feedback ${correct ? 'success' : 'mistake'}" tabindex="-1" id="feedback">
-        <strong>${correct ? 'Верно!' : 'Разберём решение'}</strong>
-        <p>Ответ: ${task.answer}${task.unit ? ' ' + task.unit : ''}.</p>
-        ${correct ? '' : `<ol>${task.steps.map(step => '<li>' + step + '</li>').join('')}</ol>`}
+        <strong>${shownSolution ? 'Решение' : correct ? 'Верно!' : 'Разберём решение'}</strong>
+        <p>Ответ: ${escapeHtml(task.answer)}${task.unit ? ' ' + escapeHtml(task.unit) : ''}.</p>
+        <ol>${task.steps.map(step => '<li>' + escapeHtml(step) + '</li>').join('')}</ol>
       </div><button class="button primary" data-action="next">${session.index + 1 === session.tasks.length ? 'Посмотреть результат' : 'Следующее задание'}</button>`
       : `<form id="answer-form" novalidate>
         <label for="answer">Твой ответ${task.unit ? ' (' + task.unit + ')' : ''}</label>
         <div class="answer-row"><input id="answer" name="answer" type="text"
-          inputmode="${task.format === 'whole' ? 'numeric' : task.format === 'decimal' ? 'decimal' : 'text'}"
+          inputmode="${type === 'integer' ? 'numeric' : type === 'decimal' ? 'decimal' : 'text'}"
           autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"
-          aria-describedby="answer-format answer-error" placeholder="${task.format === 'fraction' ? 'Например, 2/5' : 'Введи число'}">
+          aria-describedby="answer-format answer-error" placeholder="${type === 'fraction' ? 'Например, 2/5' : 'Введи число'}">
           <button type="submit" class="button primary">Проверить</button></div>
-        <p id="answer-format" class="field-help">${formats[task.format]}</p>
+        <p id="answer-format" class="field-help">${answerHelp(task, type)}</p>
         <p id="answer-error" class="field-error" role="alert" hidden></p>
       </form>
-      <div id="hint-box" ${session.hint ? '' : 'hidden'} class="feedback hint"><strong>Подсказка</strong><p>${task.hint}</p></div>
+      <div id="hint-box" ${session.hint ? '' : 'hidden'} class="feedback hint"><strong>Подсказка</strong><p>${escapeHtml(task.hint)}</p></div>
       ${isDiagnosis ? '<button class="text-button" data-action="skip">Пропустить задание</button>'
-        : `<button class="text-button" data-action="hint" aria-expanded="${session.hint}" aria-controls="hint-box">${session.hint ? 'Скрыть подсказку' : 'Показать подсказку'}</button>`}`}
+        : `<button class="text-button" data-action="hint" aria-expanded="${session.hint}" aria-controls="hint-box">${session.hint ? 'Скрыть подсказку' : 'Показать подсказку'}</button>
+           <button class="text-button" data-action="solution">Показать решение</button>`}`}
     </div>
   </section>`;
 }
@@ -188,12 +230,13 @@ function parent() {
   </section>
   <section class="card panel parent-topics">
     <h2>Статистика по темам</h2>
-    <p class="muted">${review.length ? 'Стоит повторить: ' + review.map(topic => topic.title.toLowerCase()).join(', ') + '.'
+    <p class="muted">Всего тем: ${rows.length}</p>
+    <p class="muted">${review.length ? 'Стоит повторить: ' + review.map(topic => escapeHtml(topic.title.toLowerCase())).join(', ') + '.'
       : progress.diagnosed ? 'Сейчас тем для повторения нет.' : 'Пробелы станут видны по мере прохождения диагностики.'}</p>
     <div class="parent-list">${rows.map(topic => {
       const stats = progress.topics[topic.id];
       return `<article class="parent-row">
-        <div><h3>${topic.title}</h3>${badge(stats)}</div>
+        <div><h3>${escapeHtml(topic.title)}</h3>${badge(stats)}</div>
         <dl><div><dt>Диагностика</dt><dd>${stats.diagnostic.length ? stats.diagnostic.filter(Boolean).length + ' из ' + stats.diagnostic.length : '—'}</dd></div>
         <div><dt>Последние ответы</dt><dd>${stats.recent.length ? stats.recent.filter(Boolean).length + ' из ' + stats.recent.length : '—'}</dd></div>
         <div><dt>Всего верно</dt><dd>${stats.total ? stats.correct + ' из ' + stats.total : '—'}</dd></div>
@@ -205,6 +248,9 @@ function parent() {
 
 function render(focus = true) {
   const screens = { home, exercise, result, topic: topicScreen, parent };
+  for (const group of app.querySelectorAll('details[data-group]')) {
+    groupState.set(group.dataset.group, group.open);
+  }
   app.innerHTML = screens[page]();
   for (const button of document.querySelectorAll('[data-nav]')) {
     if ((page === 'parent' ? 'parent' : 'home') === button.dataset.nav) button.setAttribute('aria-current', 'page');
@@ -258,6 +304,11 @@ document.addEventListener('click', event => {
       button.textContent = box.hidden ? 'Показать подсказку' : 'Скрыть подсказку';
       return;
     }
+    case 'solution':
+      progress.session.solutionShown = true;
+      recordAnswer(progress, false);
+      persist();
+      break;
     case 'skip':
       recordAnswer(progress, false);
       persist();
@@ -282,7 +333,7 @@ app.addEventListener('submit', event => {
   if (!result.valid) {
     const error = document.querySelector('#answer-error');
     error.hidden = false;
-    error.textContent = field.value.trim() ? formats[task.format] : 'Сначала введи ответ.';
+    error.textContent = field.value.trim() ? answerHelp(task, answerType(task)) : 'Сначала введи ответ.';
     field.setAttribute('aria-invalid', 'true');
     field.focus();
     return;
