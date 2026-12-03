@@ -2,7 +2,7 @@ import { answerType, checkAnswer, fractionForm } from './math.js';
 import { topics, volumes } from './bank.js';
 import {
   advanceSession, diagnosisSize, loadProgress, maxLevel, recordAnswer, reviewTopics,
-  roundSize, saveProgress, startSession, topicStatus
+  roundSize, saveProgress, startSession, topicPerformance, topicStatus
 } from './progress.js';
 
 const app = document.querySelector('#app');
@@ -218,6 +218,82 @@ function result() {
   </section>`;
 }
 
+const percentFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
+const taskPlural = new Intl.PluralRules('ru-RU');
+
+function accuracyLabel(percent) {
+  // Keep the displayed value in the same color band as the exact ratio.
+  return percent === null ? 'Не начато' : percentFormat.format(Math.floor(percent * 10) / 10) + '%';
+}
+
+function taskCount(total) {
+  const word = { one: 'задача', few: 'задачи', many: 'задач' }[taskPlural.select(total)];
+  return total.toLocaleString('ru-RU') + ' ' + word;
+}
+
+function performanceRow({ title, paragraph, detail, total, percent, color }) {
+  return `<li class="performance-row" data-accuracy="${color}">
+    <div class="performance-topic">
+      <span class="performance-topic-ref">${paragraph ? 'Пункт ' + paragraph : escapeHtml(detail)}</span>
+      <strong>${escapeHtml(title)}</strong>
+    </div>
+    <div class="performance-values">
+      <div class="performance-bar" aria-hidden="true"><span style="width: ${percent ?? 0}%"></span></div>
+      <span class="badge ${color}">${accuracyLabel(percent)}</span>
+      <span class="performance-task-count">${taskCount(total)}</span>
+    </div>
+  </li>`;
+}
+
+function performanceChart() {
+  const chapters = topicPerformance(progress);
+  return `<section class="card panel performance" aria-labelledby="performance-heading">
+    <h2 id="performance-heading">Успеваемость по темам</h2>
+    <p class="muted">Доля верных ответов за всё время. Пропуски учитываются как ошибки.</p>
+    <ul class="performance-legend" aria-label="Цветовая шкала">
+      <li data-accuracy="red">Менее 50%</li>
+      <li data-accuracy="yellow">50–79,9%</li>
+      <li data-accuracy="green">От 80%</li>
+      <li data-accuracy="neutral">Не начато</li>
+    </ul>
+    ${chapters.every(chapter => chapter.total === 0) ? `<p class="performance-empty">
+      Здесь появятся результаты после первого задания. Пока все темы отмечены как «Не начато».
+    </p>` : ''}
+    <div class="performance-chapters">
+      ${chapters.map(chapter => {
+        const key = 'performance-chapter-' + chapter.number;
+        const open = groupState.get(key) ?? chapter.number === 1;
+        return `<details class="performance-chapter" data-group="${key}" ${open ? 'open' : ''}>
+          <summary class="performance-chapter-summary" data-accuracy="${chapter.color}">
+            <svg class="performance-ring" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <circle cx="20" cy="20" r="16"></circle>
+              <circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${chapter.percent ?? 0} 100"
+                transform="rotate(-90 20 20)"></circle>
+            </svg>
+            <span class="performance-chapter-title">
+              <span class="performance-topic-ref">Глава ${chapter.number}</span>
+              <strong>${escapeHtml(chapter.title)}</strong>
+              <span class="performance-coverage">Начато ${chapter.started} из ${chapter.topicCount} тем</span>
+            </span>
+            <span class="performance-chapter-score">
+              <span class="badge ${chapter.color}">${accuracyLabel(chapter.percent)}</span>
+              <span class="performance-task-count">${taskCount(chapter.total)}</span>
+            </span>
+          </summary>
+          ${chapter.sections.map(section => {
+            const key = 'performance-section-' + section.number;
+            const open = groupState.get(key) ?? section === chapter.sections[0];
+            return `<details class="performance-section" data-group="${key}" ${open ? 'open' : ''}>
+              <summary>§ ${section.number}. ${escapeHtml(section.title)}</summary>
+              <ul class="performance-rows">${section.topics.map(performanceRow).join('')}</ul>
+            </details>`;
+          }).join('')}
+        </details>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
 function parent() {
   const rows = [...topics].sort((a, b) => progress.topics[b.id].toReview - progress.topics[a.id].toReview ||
     progress.topics[a.id].recent.filter(Boolean).length / (progress.topics[a.id].recent.length || 1) -
@@ -225,24 +301,27 @@ function parent() {
   const review = reviewTopics(progress);
   return `<section class="card panel parent-intro">
     <p class="eyebrow">ПРОГРЕСС УЧЕНИКА</p><h1>Статистика для родителя</h1>
-    <p class="muted">Смотрите результаты диагностики, последние ответы и темы для повторения.</p>
+    <p class="muted">Успеваемость по учебнику, результаты диагностики и темы для повторения.</p>
     ${metrics()}
   </section>
+  ${performanceChart()}
   <section class="card panel parent-topics">
-    <h2>Статистика по темам</h2>
-    <p class="muted">Всего тем: ${rows.length}</p>
+    <h2>Повторение и диагностика</h2>
     <p class="muted">${review.length ? 'Стоит повторить: ' + review.map(topic => escapeHtml(topic.title.toLowerCase())).join(', ') + '.'
       : progress.diagnosed ? 'Сейчас тем для повторения нет.' : 'Пробелы станут видны по мере прохождения диагностики.'}</p>
-    <div class="parent-list">${rows.map(topic => {
-      const stats = progress.topics[topic.id];
-      return `<article class="parent-row">
-        <div><h3>${escapeHtml(topic.title)}</h3>${badge(stats)}</div>
-        <dl><div><dt>Диагностика</dt><dd>${stats.diagnostic.length ? stats.diagnostic.filter(Boolean).length + ' из ' + stats.diagnostic.length : '—'}</dd></div>
-        <div><dt>Последние ответы</dt><dd>${stats.recent.length ? stats.recent.filter(Boolean).length + ' из ' + stats.recent.length : '—'}</dd></div>
-        <div><dt>Всего верно</dt><dd>${stats.total ? stats.correct + ' из ' + stats.total : '—'}</dd></div>
-        <div><dt>Ошибки всего</dt><dd>${stats.total ? stats.total - stats.correct : '—'}</dd></div></dl>
-      </article>`;
-    }).join('')}</div>
+    <details class="parent-details" data-group="parent-details" ${groupState.get('parent-details') ? 'open' : ''}>
+      <summary>Подробная статистика по темам</summary>
+      <div class="parent-list">${rows.map(topic => {
+        const stats = progress.topics[topic.id];
+        return `<article class="parent-row">
+          <div><h3>${escapeHtml(topic.title)}</h3>${badge(stats)}</div>
+          <dl><div><dt>Диагностика</dt><dd>${stats.diagnostic.length ? stats.diagnostic.filter(Boolean).length + ' из ' + stats.diagnostic.length : '—'}</dd></div>
+          <div><dt>Последние ответы</dt><dd>${stats.recent.length ? stats.recent.filter(Boolean).length + ' из ' + stats.recent.length : '—'}</dd></div>
+          <div><dt>Всего верно</dt><dd>${stats.total ? stats.correct + ' из ' + stats.total : '—'}</dd></div>
+          <div><dt>Ошибки всего</dt><dd>${stats.total ? stats.total - stats.correct : '—'}</dd></div></dl>
+        </article>`;
+      }).join('')}</div>
+    </details>
   </section>`;
 }
 
