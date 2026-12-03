@@ -168,16 +168,38 @@ export function generateTask(topic, level, rng = Math.random, variant) {
   return { ...options[index](a, b, c, level), topic, level };
 }
 
-function parseNumber(input, format) {
+export function answerType(task) {
+  return task.answerType ?? (task.format === 'whole' ? 'integer' : task.format);
+}
+
+export function fractionForm(task) {
+  const prompt = task.text ?? task.prompt ?? '';
+  if (/несократим|сократи дробь/i.test(prompt)) return 'reduced';
+  if (/неправильной дробью|(?:одной |обыкновенной )дробью|дробью[.!]?$|дробной записи/i.test(prompt)) return 'simple';
+  return 'either';
+}
+
+function gcd(a, b) {
+  while (b !== 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+function parseNumber(input, type, form) {
   if (typeof input !== 'string' || input.length > 80) return null;
-  const value = input.trim();
-  if (format === 'fraction') {
-    const fraction = /^(\d+)\s*\/\s*(\d+)$/.exec(value);
-    if (!fraction || BigInt(fraction[2]) === 0n) return null;
-    return [BigInt(fraction[1]), BigInt(fraction[2])];
+  const value = input.trim().replace(/^−/, '-');
+  if (type === 'fraction') {
+    const fraction = /^([+-]?)(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(value);
+    if (!fraction) return null;
+    const [, sign, wholePart, numerator, denominator] = fraction;
+    const n = BigInt(numerator);
+    const d = BigInt(denominator);
+    if (d === 0n || (wholePart && (form !== 'either' || n >= d))) return null;
+    if (form === 'reduced' && gcd(n, d) !== 1n) return null;
+    const total = BigInt(wholePart ?? '0') * d + n;
+    return [sign === '-' ? -total : total, d];
   }
-  const compact = value.replace(/^(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?=[,.]|$)/, grouped => grouped.replace(/\s/g, ''));
-  const pattern = format === 'decimal' ? /^(\d+)(?:[,.](\d+))?$/ : /^(\d+)$/;
+  const compact = value.replace(/^([+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?=[,.]|$)/, grouped => grouped.replace(/\s/g, ''));
+  const pattern = type === 'decimal' ? /^([+-]?\d+)(?:[,.](\d+))?$/ : /^([+-]?\d+)$/;
   const match = pattern.exec(compact);
   if (!match) return null;
   const decimalPart = match[2] ?? '';
@@ -185,11 +207,22 @@ function parseNumber(input, format) {
 }
 
 export function checkAnswer(input, task) {
-  const submitted = parseNumber(input, task.format);
-  if (!submitted) return { valid: false, correct: false };
-  const expected = parseNumber(task.answer, task.format);
+  const type = answerType(task);
+  const form = type === 'fraction' ? fractionForm(task) : undefined;
+  const alternatives = task.acceptedAnswers ?? [];
+  const submitted = parseNumber(input, type, form);
+  if (!submitted) {
+    // Some integer tasks in the bank explicitly allow a decimal spelling.
+    const allowed = type === 'integer' && typeof input === 'string' && input.length <= 80 &&
+      alternatives.some(answer => /[,.]/.test(String(answer)) &&
+        String(answer).replace(',', '.') === input.trim().replace(',', '.'));
+    return { valid: allowed, correct: allowed };
+  }
   return {
     valid: true,
-    correct: submitted[0] * expected[1] === expected[0] * submitted[1]
+    correct: [task.answer, ...alternatives].some(answer => {
+      const expected = parseNumber(String(answer), type, form);
+      return expected !== null && submitted[0] * expected[1] === expected[0] * submitted[1];
+    })
   };
 }

@@ -1,0 +1,409 @@
+{
+  "volumes": [
+    {
+      "part": 1,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Натуральные числа",
+          "sections": [
+            {
+              "number": 1,
+              "title": "Натуральные числа и нуль. Шкалы",
+              "paragraphs": [
+                {
+                  "number": 1,
+                  "title": "Представление числовой информации в таблицах",
+                  "topic": "tables"
+                },
+                {
+                  "number": 2,
+                  "title": "Цифры и числа",
+                  "topic": "place-value"
+                },
+                {
+                  "number": 3,
+                  "title": "Отрезок и его длина. Ломаная. Многоугольник",
+                  "topic": "segments"
+                },
+                {
+                  "number": 4,
+                  "title": "Плоскость, прямая, луч, угол",
+                  "topic": "lines-and-rays"
+                },
+                {
+                  "number": 5,
+                  "title": "Шкалы и координатная прямая",
+                  "topic": "scales"
+                },
+                {
+                  "number": 6,
+                  "title": "Сравнение натуральных чисел",
+                  "topic": "natural-comparison"
+                },
+                {
+                  "number": 7,
+                  "title": "Представление числовой информации в столбчатых диаграммах",
+                  "topic": "bar-charts"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 42
+              }
+            },
+            {
+              "number": 2,
+              "title": "Сложение и вычитание натуральных чисел",
+              "paragraphs": [
+                {
+                  "number": 8,
+                  "title": "Действие сложения. Свойства сложения",
+                  "topic": "natural"
+                },
+                {
+                  "number": 9,
+                  "title": "Действие вычитания. Свойства вычитания",
+                  "topic": "subtraction"
+                },
+                {
+                  "number": 10,
+                  "title": "Числовые и буквенные выражения",
+                  "topic": "expressions"
+                },
+                {
+                  "number": 11,
+                  "title": "Уравнение",
+                  "topic": "equations"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 77
+              }
+            },
+            {
+              "number": 3,
+              "title": "Умножение и деление натуральных чисел",
+              "paragraphs": [
+                {
+                  "number": 12,
+                  "title": "Действие умножения. Свойства умножения",
+                  "topic": "multiplication"
+                },
+                {
+                  "number": 13,
+                  "title": "Действие деления",
+                  "topic": "division"
+                },
+                {
+                  "number": 14,
+                  "title": "Деление с остатком",
+                  "topic": "remainders"
+                },
+                {
+                  "number": 15,
+                  "title": "Упрощение выражений",
+                  "topic": "simplifying-expressions"
+                },
+                {
+                  "number": 16,
+                  "title": "Порядок действий в вычислениях",
+                  "topic": "order"
+                },
+                {
+                  "number": 17,
+                  "title": "Степень с натуральным показателем",
+                  "topic": "powers"
+                },
+                {
+                  "number": 18,
+                  "title": "Делители и кратные",
+                  "topic": "divisors-and-multiples"
+                },
+                {
+                  "number": 19,
+                  "title": "Свойства и признаки делимости",
+                  "topic": "divisibility"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 130
+              }
+            },
+            {
+              "number": 4,
+              "title": "Площади и объёмы",
+              "paragraphs": [
+                {
+                  "number": 20,
+                  "title": "Формулы",
+                  "topic": "formulas"
+                },
+                {
+                  "number": 21,
+                  "title": "Площадь. Формула площади прямоугольника",
+                  "topic": "geometry"
+                },
+                {
+                  "number": 22,
+                  "title": "Единицы измерения площадей",
+                  "topic": "area-units"
+                },
+                {
+                  "number": 23,
+                  "title": "Прямоугольный параллелепипед",
+                  "topic": "cuboids"
+                },
+                {
+                  "number": 24,
+                  "title": "Объёмы. Объём прямоугольного параллелепипеда",
+                  "topic": "volumes"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 156
+              }
+            }
+          ]
+        }
+      ],
+      "backMatter": [
+        {
+          "title": "Ответы",
+          "page": 158
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "chapters": [
+        {
+          "number": 2,
+          "title": "Дробные числа",
+          "sections": [
+            {
+              "number": 5,
+              "title": "Обыкновенные дроби",
+              "paragraphs": [
+                {
+                  "number": 25,
+                  "title": "Окружность, круг, шар, цилиндр",
+                  "topic": "circles-and-solids"
+                },
+                {
+                  "number": 26,
+                  "title": "Доли и дроби. Изображение дробей на координатной прямой",
+                  "topic": "fraction-parts"
+                },
+                {
+                  "number": 27,
+                  "title": "Сравнение дробей",
+                  "topic": "fraction-comparison"
+                },
+                {
+                  "number": 28,
+                  "title": "Правильные и неправильные дроби",
+                  "topic": "proper-and-improper-fractions"
+                },
+                {
+                  "number": 29,
+                  "title": "Сложение и вычитание дробей с одинаковыми знаменателями",
+                  "topic": "fractions"
+                },
+                {
+                  "number": 30,
+                  "title": "Деление натуральных чисел и дроби",
+                  "topic": "quotients-as-fractions"
+                },
+                {
+                  "number": 31,
+                  "title": "Смешанные числа",
+                  "topic": "mixed-numbers"
+                },
+                {
+                  "number": 32,
+                  "title": "Сложение и вычитание смешанных чисел",
+                  "topic": "mixed-number-arithmetic"
+                },
+                {
+                  "number": 33,
+                  "title": "Основное свойство дроби",
+                  "topic": "equivalent-fractions"
+                },
+                {
+                  "number": 34,
+                  "title": "Сокращение дробей",
+                  "topic": "fraction-reduction"
+                },
+                {
+                  "number": 35,
+                  "title": "Приведение дробей к общему знаменателю",
+                  "topic": "common-denominators"
+                },
+                {
+                  "number": 36,
+                  "title": "Сравнение, сложение и вычитание дробей с разными знаменателями",
+                  "topic": "unlike-denominator-fractions"
+                },
+                {
+                  "number": 37,
+                  "title": "Умножение дробей",
+                  "topic": "fraction-multiplication"
+                },
+                {
+                  "number": 38,
+                  "title": "Нахождение части целого",
+                  "topic": "part-of-whole"
+                },
+                {
+                  "number": 39,
+                  "title": "Деление дробей",
+                  "topic": "fraction-division"
+                },
+                {
+                  "number": 40,
+                  "title": "Нахождение целого по его части",
+                  "topic": "whole-from-part"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 90
+              }
+            },
+            {
+              "number": 6,
+              "title": "Десятичные дроби",
+              "paragraphs": [
+                {
+                  "number": 41,
+                  "title": "Десятичная запись дробей",
+                  "topic": "decimal-notation"
+                },
+                {
+                  "number": 42,
+                  "title": "Сравнение десятичных дробей",
+                  "topic": "decimal-comparison"
+                },
+                {
+                  "number": 43,
+                  "title": "Сложение и вычитание десятичных дробей",
+                  "topic": "decimals"
+                },
+                {
+                  "number": 44,
+                  "title": "Округление чисел. Прикидка",
+                  "topic": "rounding"
+                },
+                {
+                  "number": 45,
+                  "title": "Умножение десятичной дроби на натуральное число",
+                  "topic": "decimal-times-integer"
+                },
+                {
+                  "number": 46,
+                  "title": "Деление десятичной дроби на натуральное число",
+                  "topic": "decimal-divided-by-integer"
+                },
+                {
+                  "number": 47,
+                  "title": "Умножение на десятичную дробь",
+                  "topic": "decimal-times-decimal"
+                },
+                {
+                  "number": 48,
+                  "title": "Деление на десятичную дробь",
+                  "topic": "decimal-divided-by-decimal"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 143
+              }
+            },
+            {
+              "number": 7,
+              "title": "Инструменты для вычислений и измерений",
+              "paragraphs": [
+                {
+                  "number": 49,
+                  "title": "Калькулятор",
+                  "topic": "calculator"
+                },
+                {
+                  "number": 50,
+                  "title": "Виды углов. Чертёжный треугольник",
+                  "topic": "angle-types"
+                },
+                {
+                  "number": 51,
+                  "title": "Измерение углов. Транспортир",
+                  "topic": "angle-measurement"
+                }
+              ],
+              "application": {
+                "title": "Применяем математику",
+                "page": 158
+              }
+            }
+          ]
+        }
+      ],
+      "backMatter": [
+        {
+          "title": "Вопросы и задачи на повторение",
+          "page": 159
+        },
+        {
+          "title": "Ответы",
+          "page": 172
+        },
+        {
+          "title": "Предметный указатель",
+          "page": 174
+        }
+      ]
+    }
+  ],
+  "crossTopics": [
+    {
+      "id": "words",
+      "title": "Текстовые задачи",
+      "paragraphs": [
+        8,
+        9,
+        12,
+        13,
+        14,
+        20
+      ]
+    },
+    {
+      "id": "percent",
+      "title": "Проценты",
+      "paragraphs": [
+        38,
+        40
+      ]
+    },
+    {
+      "id": "natural",
+      "title": "Арифметика натуральных чисел",
+      "paragraphs": [
+        9,
+        12,
+        13
+      ]
+    },
+    {
+      "id": "decimals",
+      "title": "Действия с десятичными дробями",
+      "paragraphs": [
+        45
+      ]
+    }
+  ]
+}
