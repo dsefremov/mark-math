@@ -1,5 +1,5 @@
 import { generateTask, topics as diagnosticTopics } from './math.js';
-import { practiceTasks, topics } from './bank.js';
+import { practiceTasks, topics, volumes } from './bank.js';
 
 export const diagnosisSize = diagnosticTopics.length * 2;
 
@@ -47,6 +47,35 @@ export function topicStatus(stats) {
   if (accuracy >= 0.8) return { color: 'green', text: 'Уверенно' };
   if (accuracy >= 0.5) return { color: 'yellow', text: 'Закрепить' };
   return { color: 'red', text: 'Нужно повторить' };
+}
+
+function performance(total, correct) {
+  const percent = total ? (correct * 100) / total : null;
+  const color = percent === null ? 'neutral' : percent >= 80 ? 'green' : percent >= 50 ? 'yellow' : 'red';
+  return { total, correct, percent, color };
+}
+
+export function topicPerformance(progress) {
+  return volumes.flatMap(volume => volume.chapters.map(({ number, title, sections }) => {
+    let total = 0;
+    let correct = 0;
+    let started = 0;
+    let topicCount = 0;
+    const groups = sections.map(section => ({
+      number: section.number,
+      title: section.title,
+      topics: section.topics.map(({ id, title, paragraph, detail }) => {
+        const stats = progress.topics?.[id];
+        const result = performance(stats?.total ?? 0, stats?.correct ?? 0);
+        total += result.total;
+        correct += result.correct;
+        started += Number(result.total > 0);
+        topicCount++;
+        return { id, title, paragraph, detail, ...result };
+      })
+    }));
+    return { number, title, sections: groups, started, topicCount, ...performance(total, correct) };
+  }));
 }
 
 export function reviewTopics(progress) {
