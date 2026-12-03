@@ -85,8 +85,10 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .section-heading p, .muted, .topic-detail { color: var(--muted); }
 .section-heading p { margin-top: 5px; }
 .topic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.topic-card { display: flex; flex-direction: column; align-items: stretch; gap: 7px; color: var(--ink); text-align: left; padding: 15px; }
-.topic-card:hover:not(:disabled) { border-color: #ad9df6; box-shadow: 0 4px 14px #5238b818; }
+.topic-card { display: flex; flex-direction: column; }
+.topic-card:has(.topic-card-main:hover:not(:disabled)) { border-color: #ad9df6; box-shadow: 0 4px 14px #5238b818; }
+.topic-card-main { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 15px 15px 3px; border: 0; border-radius: inherit; background: none; color: var(--ink); text-align: left; }
+.topic-card > .text-button { align-self: flex-start; margin-inline: 15px; font-size: .9rem; }
 .topic-card strong { line-height: 1.22; }
 .topic-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 7px; }
 .topic-card .topic-top { margin-bottom: 6px; }
@@ -116,6 +118,9 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .level span { font-size: .88rem; color: var(--muted); }
 .exercise-top { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-weight: 700; font-size: .9rem; }
 .exercise-topic { display: flex; align-items: center; gap: 10px; margin-top: 24px; color: var(--muted); font-weight: 750; }
+.exercise-topic { flex-wrap: wrap; }
+.exercise-topic-title { flex: 1 1 145px; overflow-wrap: anywhere; }
+.exercise-topic .button { margin-inline-start: auto; }
 .exercise h1.prompt { margin: 17px 0 24px; font-size: clamp(1.65rem, 5.2vw, 2.8rem); line-height: 1.2; }
 .exercise h1.word-prompt { font-size: clamp(1.3rem, 3.7vw, 2rem); line-height: 1.3; }
 .exercise label { display: block; font-weight: 750; margin-bottom: 7px; }
@@ -224,7 +229,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   .overview { gap: 15px; }
   .overview-bottom { padding-top: 13px; }
   .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .topic-card { padding: 11px; }
+  .topic-card-main { padding: 11px 11px 3px; }
+  .topic-card > .text-button { margin-inline: 11px; }
   .topics-section { margin-top: 24px; }
   .parent-row { grid-template-columns: 1fr; }
   .performance-row { grid-template-columns: minmax(0, 1fr); }
@@ -274,3 +280,44 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   .book-chapter > summary, .book-section > summary { padding-inline: 12px; }
   .book-section .topic-grid { grid-template-columns: 1fr; padding-inline: 10px; }
 }
+
+.theory-dialog {
+  width: min(660px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 56px #24213c40;
+}
+.theory-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.theory-dialog::backdrop { background: #24213c80; }
+body:has(.theory-dialog[open]) { overflow: hidden; }
+.theory-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(14px, 4vw, 24px);
+  border-bottom: 1px solid var(--line);
+}
+.theory-header .eyebrow { margin-bottom: 6px; }
+.theory-header h2 { font-size: clamp(1.25rem, 3.8vw, 1.65rem); overflow-wrap: anywhere; }
+.theory-header .button { padding-inline: 10px; }
+.theory-body {
+  padding: clamp(14px, 4vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.theory-body:focus-visible { outline-offset: -4px; }
+.theory-body h3 { margin-top: 20px; margin-bottom: 7px; font-size: 1.12rem; }
+.theory-body ol, .theory-body ul { margin: 0; padding-inline-start: 1.4em; }
+.theory-body li + li { margin-top: 7px; }
+.theory-body ul { padding: 12px 12px 12px 32px; border-radius: 12px; background: #f4f2fb; }
+.theory-body math { font-size: 1.13em; }

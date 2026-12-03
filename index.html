@@ -24,6 +24,18 @@
     </div>
   </header>
   <main class="shell" id="app"></main>
+  <dialog class="theory-dialog" id="theory-dialog" aria-labelledby="theory-title">
+    <header class="theory-header">
+      <div>
+        <p class="eyebrow">Теория</p>
+        <h2 id="theory-title"></h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="button secondary" autofocus>Закрыть</button>
+      </form>
+    </header>
+    <div class="theory-body" id="theory-body" tabindex="0" role="region" aria-label="Объяснение темы"></div>
+  </dialog>
   <div class="shell storage-warning" id="storage-warning" role="status" hidden>Браузер заблокировал сохранение. Прогресс доступен до закрытия страницы.</div>
   <footer class="shell site-footer">
     <span>Математика · 5 класс</span>

@@ -1,5 +1,6 @@
 import { answerType, checkAnswer, fractionForm } from './math.js';
 import { topics, volumes } from './bank.js';
+import { openTheory } from './theory.js';
 import {
   advanceSession, diagnosisSize, loadProgress, maxLevel, recordAnswer, reviewTopics,
   roundSize, saveProgress, startSession, topicPerformance, topicStatus
@@ -40,13 +41,20 @@ function answerHelp(task, type) {
   return formats.fraction;
 }
 
+function theoryButton(topic, className = 'text-button') {
+  return `<button type="button" class="${className}" data-action="theory" data-topic="${topic.id}" aria-haspopup="dialog">Теория</button>`;
+}
+
 function topicCard(topic, diagnosed) {
-  return `<button class="card topic-card" data-action="topic" data-topic="${topic.id}">
-    <span class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
-    ${diagnosed ? badge(progress.topics[topic.id]) : ''}</span>
-    <strong>${escapeHtml(topic.title)}</strong>
-    ${topic.detail ? '<span class="topic-detail">' + escapeHtml(topic.detail) + '</span>' : ''}
-  </button>`;
+  return `<article class="card topic-card">
+    <button type="button" class="topic-card-main" data-action="topic" data-topic="${topic.id}">
+      <span class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
+      ${diagnosed ? badge(progress.topics[topic.id]) : ''}</span>
+      <strong>${escapeHtml(topic.title)}</strong>
+      ${topic.detail ? '<span class="topic-detail">' + escapeHtml(topic.detail) + '</span>' : ''}
+    </button>
+    ${theoryButton(topic)}
+  </article>`;
 }
 
 function topicMap(diagnosed) {
@@ -171,7 +179,11 @@ function exercise() {
       <div class="exercise-top"><span>${modes[session.mode]}${session.mode === 'practice' ? ' · Уровень ' + session.level : ''}</span>
         <span>Задание ${session.index + 1} из ${session.tasks.length}</span></div>
       <progress value="${session.answers.length}" max="${session.tasks.length}" aria-label="Выполнено заданий"></progress>
-      <div class="exercise-topic"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span><span>${escapeHtml(topic.title)}</span>${task.id ? '<span class="task-source">Банк задач</span>' : ''}</div>
+      <div class="exercise-topic"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
+        <span class="exercise-topic-title">${escapeHtml(topic.title)}</span>
+        ${task.id ? '<span class="task-source">Банк задач</span>' : ''}
+        ${theoryButton(topic, 'button secondary')}
+      </div>
       <h1 class="prompt ${task.prompt.length > 50 ? 'word-prompt' : ''}">${escapeHtml(task.prompt)}</h1>
       ${answered ? `<div class="feedback ${correct ? 'success' : 'mistake'}" tabindex="-1" id="feedback">
         <strong>${shownSolution ? 'Решение' : correct ? 'Верно!' : 'Разберём решение'}</strong>
@@ -354,6 +366,9 @@ document.addEventListener('click', event => {
   if (!button || button.disabled) return;
   const { action, topic, level } = button.dataset;
   switch (action) {
+    case 'theory':
+      openTheory(topicById[topic]);
+      return;
     case 'home':
     case 'parent':
       page = action;
