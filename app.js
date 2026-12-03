@@ -47,7 +47,7 @@ function theoryButton(topic, className = 'text-button') {
 
 function topicCard(topic, diagnosed) {
   return `<article class="card topic-card">
-    <button type="button" class="topic-card-main" data-action="topic" data-topic="${topic.id}" ${diagnosed ? '' : 'disabled'}>
+    <button type="button" class="topic-card-main" data-action="topic" data-topic="${topic.id}">
       <span class="topic-top"><span class="topic-icon ${topic.color}" aria-hidden="true">${topic.icon}</span>
       ${diagnosed ? badge(progress.topics[topic.id]) : ''}</span>
       <strong>${escapeHtml(topic.title)}</strong>
@@ -132,7 +132,7 @@ function home() {
   </div>
   <section class="topics-section" id="topics">
     <div class="section-heading">
-      <div><h2>Карта тем</h2><p>${diagnosed ? 'Цвет показывает результат последних ответов по теме.' : 'Уровни откроются после диагностики.'}</p></div>
+      <div><h2>Карта тем</h2><p>${diagnosed ? 'Цвет показывает результат последних ответов по теме.' : 'Выбери тему и начни с уровня 1. Диагностика поможет найти пробелы.'}</p></div>
       ${diagnosed ? `<button class="button secondary" data-action="review" ${reviewCount ? '' : 'disabled'}>
         ${reviewCount ? 'Повторить темы (' + reviewCount + ')' : 'Все ошибки разобраны'}</button>` : ''}
     </div>
